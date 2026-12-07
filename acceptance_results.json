@@ -1,0 +1,152 @@
+[
+ {
+  "test": 1,
+  "name": "Large-file inspection (read to the end)",
+  "status": "PASS",
+  "detail": "25 read_file calls through a 1,200-line file (134 KB); biggest prompt 44,559 chars (limit ~73,728); task still in every call: True; big-file hint given: True; answer: 'The last line holds the code word PINEAPPLE42.'"
+ },
+ {
+  "test": "1b",
+  "name": "Large-file inspection (step limit reached)",
+  "status": "PASS",
+  "detail": "6,000-line file read chunk by chunk: run ended as ['incomplete'] with an honest note=True, no crash=True"
+ },
+ {
+  "test": 11,
+  "name": "'What is the last function' (the real-model failure)",
+  "status": "PASS",
+  "detail": "tools: ['read_file', 'file_outline', 'read_file']; nothing shortened: True; chat context: [24576]; answer: 'nction is helper_117.The last function is the_real_last_one.'"
+ },
+ {
+  "test": 12,
+  "name": "Multi-page website: request -> build -> real-browser check -> repair -> check -> PASS",
+  "status": "PASS",
+  "detail": "4 pages; first check found the bugs and the coder repaired ['about.html', 'app.js', 'style.css']; final: WEBSITE CHECK: PASS  (in a real browser: 4 page(s) on a computer and a phone screen, 1 button click(s), 1 form(s) filled and sent, after 1 repair round(s)); features: [('found', 'Home page with product cards and prices'), ('found', 'Add to cart button with a cart counter'), ('found', \"About page with the shop's story\"), ('found', 'Contact page with a contact form')]; info shown: ['\u2705 Website check: PASS (4 page(s), computer + phone, 1 click(s), 1 form(s))']; 56 s"
+ },
+ {
+  "test": 15,
+  "name": "Short prompt: '[Downloads\\CATALOG...md] can you add in this catalog ... adara-demo?'",
+  "status": "PASS",
+  "detail": "planned by ['thinking9b']; coder wrote ['catalog.html', 'data/products.json'] (repairs: ['catalog.html']); one approval: True; chat model wrote files itself: 0; products now: 6; result shown: ['\u2705 Job result: PASS (2 file(s) changed by qwen2.5-coder:7b, repaired: catalog.html)']; answer: 'Done: the catalog is now on the website. Result: PASS.'"
+ },
+ {
+  "test": "15b",
+  "name": "Big catalog (150 rows, 45k): one question, 'no price', one card, chunks, exact coverage, CATALOG line",
+  "status": "PASS",
+  "detail": "size 41095; question: 'y: leave them out (not imported), no price (imported with no price shown), or send the file again with the prices fixed.'; cards 1; chunk prompts 9; entries 149; catalog line: ['CATALOG: all 146 priced items from CATALOG_BIG.md (c001-c148) are in data/products.json with the same names and prices (2 were listed twice in the file and kept once).']; result: ['\u2705 Job result: PASS (1 file(s) changed by qwen2.5-coder:7b)']"
+ },
+ {
+  "test": "12b",
+  "name": "Multi-page website: new-project route -> one question -> ONE card -> build -> real-browser check -> repair -> PASS (P2.4b)",
+  "status": "PASS",
+  "detail": "question: ' it needs: what you sell, with prices: send the catalog file or paste the list (or say placeholders). Anything you skip is shown as [to fill in], never made up.'; cards 1; repaired ['about.html', 'app.js', 'style.css']; result: ['\u2705 Job result: PASS (6 file(s) changed by qwen2.5-coder:7b, repaired: app.js, style.css)']; parents 1, children [1]; 48 s"
+ },
+ {
+  "test": "20b",
+  "name": "New shop with a 150-row catalog: one question, three cards, chunks, exact coverage, parent + 3 children (P2.4b)",
+  "status": "PASS",
+  "detail": "question: ')). Fleex will not guess prices: leave them out, or no price? Anything you skip is shown as [to fill in], never made up.'; cards 4; chunk prompts 9; entries 148; catalog line: ['CATALOG: all 146 priced items from CATALOG_NEW.md (c001-c148) are in data/products.json with the same names and prices (2 were listed twice in the file and kept once).']; result: ['\u26a0\ufe0f Job result: PARTIAL (6 file(s) changed by qwen2.5-coder:7b)']; parents 1, children [['scaffold', 'data', 'pages']]; 64 s"
+ },
+ {
+  "test": 18,
+  "name": "Models window: what each model is doing, live",
+  "status": "PASS",
+  "detail": "roles seen: ['brain', 'coder', 'planner']; log lines: 1577; viewer lines: 2804; sample: ['12:46:42  \u25b6 BRAIN  defiant9b  \u00b7 _leased_stream  \u00b7 2 message(s), 7,488 chars, context 24,576, 37 tools', '12:46:43  \u25b6 BRAIN  defiant9b  \u00b7 _leased_stream  \u00b7 4 message(s), 14,002 chars, context 24,576, 37 tools', '12:46:43  \u25b6 BRAIN  defiant9b  \u00b7 _leased_stream  \u00b7 6 message(s), 20,138 chars, context 24,576, 37 tools']"
+ },
+ {
+  "test": 16,
+  "name": "A short prompt that cannot be worked out: ONE question, nothing changed",
+  "status": "PASS",
+  "detail": "files unchanged: True; answer: 'Which colours would you like instead of the pink?'"
+ },
+ {
+  "test": 17,
+  "name": "Short prompt: \"my app's broken, user data is getting leaked\" (no project named)",
+  "status": "PASS",
+  "detail": "asked: 'Which project is it? shop-api, adara-colours, bloom-np, bloom-np12, adara-big, adara-demo?'; nothing changed before the answer: True; coder: [('write', 'server.py'), ('repair', 'server.py'), ('repair', 'server.py')]; test runs: 2; approvals: ['CHANGE 1 file(s) in C:\\\\Users\\\\fikkr\\\\AppDa', 'python \"test_server.py\"\\n\\nNot sandboxed: ', 'python \"test_server.py\"\\n\\nNot sandboxed: ']; chat model wrote files: 0; result shown: ['\u2705 Job result: PASS (1 file(s) changed by qwen2.5-coder:7b, repaired: server.py)']; answer: 'Fixed: the app no longer sends passwords. Result: PASS.'"
+ },
+ {
+  "test": 19,
+  "name": "Honest claims: a job that adds made-up reviews is flagged (PARTIAL), older problems listed apart",
+  "status": "PASS",
+  "detail": "coder had the rules: True; FLEEX.md section added: True; result shown: ['\u26a0\ufe0f Job result: PARTIAL (1 file(s) changed by qwen2.5-coder:7b)']; answer: 'Added the testimonials. new-fake-reviews=True old-soc2=True soc2-blamed=False. Result: PARTIAL.'"
+ },
+ {
+  "test": 6,
+  "name": "Multi-file coding goes to the coding model",
+  "status": "PASS",
+  "detail": "files: ['app.js', 'index.html', 'style.css']; the chat model's own write_file was redirected: True; coder calls: 3; tested: True; tools: ['write_file', 'write_code', 'write_code', 'write_code', 'test_code', 'test_code']"
+ },
+ {
+  "test": 7,
+  "name": "Model fallback (CODER_MODEL not installed)",
+  "status": "PASS",
+  "detail": "helper models called: ['defiant9b', 'qwen2.5-coder:7b']; status shown: ['The coding model hf.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF:UD-Q4_K_XL is not installed, so qwen2.5-coder:7b writes the code this time']"
+ },
+ {
+  "test": 8,
+  "name": "Promise-only response",
+  "status": "PASS",
+  "detail": "announce-then-act: tool ran=True, state=['completed']; never-acts: state=['incomplete'], warning shown=True"
+ },
+ {
+  "test": "10a",
+  "name": "Security: auto-approve limits, data file, stale approval",
+  "status": "PASS",
+  "detail": "auto-approve on: plain command ran without asking=True, delete still asked (1 card) and Deny was honoured; agent cannot overwrite agent_data.json: True; approve with no card waiting: HTTP 409"
+ },
+ {
+  "test": 2,
+  "name": "Switch chat during an active task",
+  "status": "PASS",
+  "detail": "other chat stayed clean=True; text drawn once=True; saved answer complete=True"
+ },
+ {
+  "test": 3,
+  "name": "Approval card restoration",
+  "status": "PASS",
+  "detail": "hidden in other chat=True; status pointed back=True; same card on return=True; after refresh=True; allowed command ran"
+ },
+ {
+  "test": 4,
+  "name": "Image-option restoration",
+  "status": "PASS",
+  "detail": "hidden in other chat=True; card back with the user's half-made choice=True; picture shown=True"
+ },
+ {
+  "test": 5,
+  "name": "SSE interruption",
+  "status": "PASS",
+  "detail": "stream was cut=True; page reconnected and finished; every word drawn once=True"
+ },
+ {
+  "test": "10b",
+  "name": "Security: approval card in the page",
+  "status": "PASS",
+  "detail": "card shows the command=True; Esc = Deny and the agent was told 'declined'; auto-approve box still off=True"
+ },
+ {
+  "test": 13,
+  "name": "Reconnect: 35 failed reconnects while Fleex works, no false Idle",
+  "status": "PASS",
+  "detail": "failed reconnects: 35; showed Idle too early: False; answer finished on the page: True"
+ },
+ {
+  "test": "UI",
+  "name": "No JavaScript errors in the page",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "test": 9,
+  "name": "Error and restart recovery",
+  "status": "PASS",
+  "detail": "model crash mid-run: error shown=True, state=['failed'], Fleex free again=True; Ollama stopped: clear hint=True; messages before restart: ['user:[T9] list this folder', 'assistant:(error) llama runner proc', 'user:hello again', 'assistant:Hello! [plain answer]', 'user:anyone there?', 'assistant:(error) [WinError 10061] ']; server restarted: chat kept 6/6 messages, next message works=True"
+ },
+ {
+  "test": 20,
+  "name": "use_mmap False on every model call (P1.6)",
+  "status": "PASS",
+  "detail": "190 calls seen; not False: []"
+ }
+]

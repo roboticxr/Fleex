@@ -1,0 +1,14 @@
+[
+ {
+  "test": "20b",
+  "name": "New shop with a 150-row catalog: one question, three cards, chunks, exact coverage, parent + 3 children (P2.4b)",
+  "status": "PASS",
+  "detail": "question: ')). Fleex will not guess prices: leave them out, or no price? Anything you skip is shown as [to fill in], never made up.'; cards 4; chunk prompts 9; entries 148; catalog line: ['CATALOG: all 146 priced items from CATALOG_NEW.md (c001-c148) are in data/products.json with the same names and prices (2 were listed twice in the file and kept once).']; result: ['\u26a0\ufe0f Job result: PARTIAL (6 file(s) changed by qwen2.5-coder:7b)']; parents 1, children [['scaffold', 'data', 'pages']]; 62 s"
+ },
+ {
+  "test": 20,
+  "name": "use_mmap False on every model call (P1.6)",
+  "status": "PASS",
+  "detail": "19 calls seen; not False: []"
+ }
+]

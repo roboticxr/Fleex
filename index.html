@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Fleex</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#14171c;--side:#0e1014;--card:#1b1f27;--raise:#232833;--line:#2f3642;--ac:#f0787f;--acsoft:#4a252b;--tx:#e6e9ef;--dim:#939eac;
+  --mono:ui-monospace,Consolas,monospace;--gut:max(14px,calc((100% - 880px)/2))}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:flex;height:100vh;height:100dvh;overflow:hidden;background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+img,video{max-width:100%}
+/* every control stays inside its box: it may shrink and its text may wrap, it never pushes past the edge */
+button,select,input,label,.chip{max-width:100%;min-width:0;overflow-wrap:break-word}
+button,select,input{background:var(--raise);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:inherit;transition:border-color .12s,background .12s}
+input[type=checkbox]{accent-color:var(--ac);padding:0;margin:0 4px 0 0;vertical-align:-1px}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+button{cursor:pointer}button:hover{border-color:var(--ac);background:#2a303c}
+.pri{background:var(--ac);border-color:var(--ac);color:#21090c;font-weight:600}
+button.pri:hover{background:#f6939a;border-color:#f6939a}
+[role=button]:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+a{color:var(--ac)}
+#side{width:var(--sw,240px);min-width:140px;max-width:70vw;background:var(--side);padding:14px 10px 10px;flex:none;display:flex;flex-direction:column;overflow:hidden}
+#sidescroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+.logo{display:flex;align-items:center;height:32px;padding:0 10px;margin-bottom:12px;color:var(--ac);font-weight:700;font-size:17px;letter-spacing:.01em;white-space:nowrap;overflow:hidden}
+.nav{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 9px;margin:1px 0;border:1px solid transparent;border-radius:8px;cursor:pointer;color:var(--tx);user-select:none;transition:background .12s}
+.nav:hover{background:#1a1e26}.nav b{color:var(--ac);font-weight:400}
+.nav .ic{width:18px;flex:none;text-align:center}
+.nav .tx{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nav i{font-style:normal;flex:none;opacity:0}.nav:hover i{opacity:.6}.nav i:hover{opacity:1;color:var(--ac)}
+.nav.on{background:var(--card)}.nav.on .ic{color:var(--ac)}
+.nav.new{border-color:var(--ac);background:var(--acsoft);font-weight:600}.nav.new:hover{background:#5c2d34}
+.nav.more{color:var(--dim);font-size:12px}.nav.more:hover{color:var(--tx)}
+.nav.dd{border-color:var(--line);margin-top:14px}.nav.dd:hover{border-color:var(--ac)}.nav.dd .caret{width:18px;flex:none;text-align:center;color:var(--dim)}
+.sec{display:flex;align-items:center;height:28px;padding:0 10px;margin-top:14px;color:var(--dim);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.seg button{flex:1 1 70px;min-height:32px;padding:4px 8px}
+.chat{font-size:13px}
+.empty{display:flex;align-items:center;min-height:32px;padding:0 10px;color:var(--dim);font-size:12px}
+#toollist{display:none;margin-top:4px}
+#sidefoot{flex:none;margin-top:8px;padding-top:8px;border-top:1px solid #1f242c}
+#grip{width:5px;cursor:col-resize;flex:none;touch-action:none;background:var(--side)}#grip:hover,#grip.on{background:var(--ac)}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto}
+#msgs{flex:1 0 90px;min-height:90px;overflow:auto;padding:14px var(--gut) 6px}
+#jump{flex:none;align-self:center;margin:-40px 0 6px;position:relative;z-index:4;box-shadow:0 2px 10px #0008}
+#status{flex:none;margin:0 var(--gut) 4px;padding:2px 6px;min-height:22px;color:var(--dim);font-size:12px;overflow-wrap:anywhere}
+.m{margin:12px 0;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
+.u{width:fit-content;max-width:min(85%,640px);margin-left:auto;color:#fff;background:var(--raise);padding:9px 14px;border-radius:14px 14px 4px 14px}
+details{border:1px solid var(--line);border-radius:8px;margin:6px 0;padding:5px 11px;color:var(--dim);overflow-wrap:anywhere}summary{cursor:pointer}
+#appr,#imgopt{flex:none;margin:0 var(--gut) 8px;padding:12px;border:1px solid var(--ac);border-radius:12px;background:var(--card)}
+#appr{display:none}#imgopt{display:none;max-height:50vh;overflow:auto}
+#paused{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 var(--gut) 8px;padding:10px 12px;border:1px solid var(--ac);border-radius:12px;background:var(--acsoft)}
+#paused[hidden]{display:none}#paused span{flex:1 1 220px;min-width:0}
+#acmd{white-space:pre-wrap;margin-bottom:8px;max-height:32vh;overflow:auto;overflow-wrap:anywhere;font-family:var(--mono);font-size:13px}
+#appr.self{border:2px solid #e5484d;background:#241214}
+#atime{color:var(--dim);font-size:11px;margin-left:8px}
+#comp{flex:none;margin:6px var(--gut) 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;transition:border-color .12s}
+#comp:focus-within{border-color:#4a5566}
+textarea{width:100%;background:none;border:0;outline:0;color:var(--tx);font:inherit;resize:none}
+#in{display:block;resize:vertical;min-height:44px;max-height:30vh}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.bar label{color:var(--dim);font-size:13px}.sp{flex:1 1 0}
+.bar select{flex:0 1 auto}#model{flex:0 1 220px}
+.chip{display:inline-block;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:6px 11px;background:var(--raise)}.chip:hover{border-color:var(--ac)}.bar .chip{color:var(--tx);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;max-width:100%}
+#panel{display:none;position:fixed;inset:8% 18%;resize:both;overflow:hidden;min-width:min(320px,calc(100vw - 16px));min-height:min(220px,calc(100vh - 16px));max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;flex-direction:column;z-index:5;box-shadow:0 12px 40px #0009}
+#phead{cursor:move;touch-action:none;user-select:none;flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;color:var(--ac);font-size:16px;font-weight:600;margin-bottom:10px;text-transform:capitalize}
+#phead>span:last-child{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;max-width:100%;font-size:14px;font-weight:400;text-transform:none}
+#ptitle{min-width:0;overflow-wrap:anywhere}
+#pbody{overflow:auto;flex:1;min-height:0;container-type:inline-size}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;margin:6px 0}
+.row>*{min-width:0;max-width:100%;overflow-wrap:anywhere}.row input:not([type=checkbox]){min-width:120px}
+#pbody table{width:100%;max-width:100%}
+td,th{padding:6px 8px;border-bottom:1px solid #262c35;text-align:left;overflow-wrap:anywhere}
+th,td:first-child{overflow-wrap:normal}
+th{color:var(--dim);font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.ch{color:var(--dim);text-align:center;font-size:11px}
+.cd{min-height:80px;border:1px solid var(--line);border-radius:8px;padding:4px;cursor:pointer;overflow:hidden}.cd:hover{border-color:var(--ac)}
+.cd b{color:var(--dim);font-weight:400}.td{border-color:var(--ac)}.td b{color:var(--ac)}
+.ev{background:var(--acsoft);border-radius:4px;padding:1px 4px;margin-top:3px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px;margin-top:8px}
+.gi{border:1px solid var(--line);border-radius:8px;padding:6px;font-size:11px;position:relative;word-break:break-all}
+.gi img{width:100%;height:110px;object-fit:cover;border-radius:4px}.gi button{position:absolute;top:8px;right:8px;padding:0 6px}
+.code{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#0e1014;overflow:hidden}
+.ch2{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;padding:5px 9px;color:var(--dim);border-bottom:1px solid var(--line)}
+.code pre{margin:0;padding:10px;overflow:auto;white-space:pre;color:#d4e4ea;font-family:var(--mono);font-size:13px}.code button{padding:1px 8px;font-size:11px}
+.op{margin:0 0 8px;padding:2px 8px;font-size:11px;color:var(--dim)}
+.rv{border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:8px;padding:8px 12px;margin:2px 0 12px;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere}
+/* a small tool window: each table row becomes a small card, so nothing has to scroll sideways */
+@container (max-width:520px){
+  #pbody table,#pbody tbody,#pbody tr,#pbody td{display:block;width:auto}
+  #pbody thead,#pbody tr:has(th){display:none}
+  #pbody tr{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0}
+  #pbody td{border:0;padding:2px 0;text-align:left!important}
+}
+/* a narrow window: the sidebar goes on top, so the chat keeps the full width */
+@media(max-width:640px){
+  body{flex-direction:column}
+  #side{width:100%;max-width:none;min-width:0;flex:0 1 auto;max-height:32vh;padding:8px 10px;overflow-y:auto}
+  #sidescroll{flex:none;overflow:visible}
+  .logo{margin-bottom:4px}
+  #grip{display:none}
+  #main{flex:1 1 0}
+  #comp{margin-bottom:8px;padding:10px}
+}
+</style></head>
+<body>
+<div id="side">
+  <div class="logo">⛵ Fleex</div>
+  <div id="sidescroll">
+    <div class="nav new" onclick="newChat()"><span class="ic">＋</span><span class="tx">New chat</span></div>
+    <div class="seg"><button id="mchat" class="pri" onclick="setMode('chat')">💬 Chat</button><button id="mcode" onclick="setMode('code')">👨‍💻 Code</button></div>
+    <div class="sec">Chats</div>
+    <div id="chats"></div><div id="chatmore"></div>
+    <div class="nav dd" id="toolhead" onclick="toggleTools()"><span class="ic">🧰</span><span class="tx">Tools</span><span class="caret" id="toolcaret">▾</span></div>
+    <div id="toollist">
+      <div class="nav" onclick="show('memories')"><span class="ic">🧠</span><span class="tx">Memories</span></div>
+      <div class="nav" onclick="show('skills')"><span class="ic">⚡</span><span class="tx">Skills</span></div>
+      <div class="nav" onclick="show('research')"><span class="ic">🔬</span><span class="tx">Deep Research</span></div>
+      <div class="nav" onclick="show('events')"><span class="ic">📅</span><span class="tx">Calendar</span></div>
+      <div class="nav" onclick="show('gallery')"><span class="ic">🖼</span><span class="tx">Gallery</span></div>
+      <div class="nav" onclick="show('cookbook')"><span class="ic">📖</span><span class="tx">Cookbook</span></div>
+      <div class="nav" onclick="show('library')"><span class="ic">📚</span><span class="tx">Library</span></div>
+      <div class="nav" onclick="show('archive')"><span class="ic">🗄</span><span class="tx">Archive</span></div>
+    </div>
+  </div>
+  <div id="sidefoot"><div class="nav" onclick="unload()"><span class="ic">🔌</span><span class="tx">Unload model</span></div></div>
+</div>
+<div id="grip" title="Drag to resize the sidebar (double-click to reset)"></div>
+<div id="main">
+  <div id="msgs"></div>
+  <button id="jump" style="display:none" title="Scroll to the newest message and keep following" onclick="STICK=true;follow()">⬇ Jump to latest</button>
+  <div id="appr" role="alertdialog" aria-label="Approval needed" aria-describedby="acmd"><div id="acmd"></div>
+    <button class="pri" onclick="ans(true)">✅ Allow</button> <button onclick="ans(false)" title="Esc">⛔ Deny</button><span id="atime"></span></div>
+  <div id="paused" role="status" hidden><span>⏸ <b>Fleex is paused.</b> The models are unloaded and the graphics card is free. A job waits where it was and carries on after Resume.</span><button class="pri" onclick="setPause(false)">▶ Resume</button></div>
+  <div id="status" aria-live="polite">🟢 Idle</div>
+  <div id="imgopt"></div>
+  <div id="comp">
+    <textarea id="in" rows="2" placeholder="Message Fleex…  (Enter to send, Shift+Enter for a new line)"></textarea>
+    <div class="bar"><select id="model"></select>
+      <select id="think" title="Thinking mode"><option value="auto">🧠 auto</option><option value="on">🧠 on</option><option value="off">🧠 off</option></select>
+      <label><input type="checkbox" id="auto"> auto-approve shell</label>
+      <label><input type="checkbox" id="learn" checked> 🧠 auto-memory</label><span class="sp"></span>
+      <label class="chip" title="Attach or paste a picture for Fleex to look at">🖼 Image<input type="file" accept="image/*" hidden onchange="upImg(this.files[0]);this.value=''"></label>
+      <button id="pick" title="Choose files on this PC for Fleex to read" onclick="pickFiles()">📎 Browse</button>
+      <label id="fileslbl" style="display:none"><input type="checkbox" id="files" checked> 📁 file access</label>
+      <button id="attach" style="display:none" onclick="pickFiles(true)">📎 Attach file</button>
+      <span class="acts"><button id="pausebtn" title="Free the graphics card now (for a game); Resume carries on where Fleex was" onclick="setPause(!PAUSED)">⏸ Pause</button><button onclick="fetch('/api/stop',J('POST'))">Stop</button><button class="pri" onclick="send()">Send ↑</button></span></div>
+  </div>
+</div>
+<div id="panel">
+  <div id="phead"><span id="ptitle"></span>
+    <span><button id="pdeep" style="display:none" title="Merge memories worded differently (uses bge-m3)" onclick="deepTidy()">🔎 Deep tidy</button> <button id="pproc" style="display:none" title="gpt-oss sorts the waiting notes and tidies all memories into a clean profile (runs in the background; it pauses if you send a message)" onclick="memProcess()">🧠 Process now</button> <button id="ptidy" onclick="tidy()">✨ Tidy</button> <button title="Reset this window's size and position" onclick="resetSize()">↺</button> <button onclick="$('#panel').style.display='none'">✕</button></span></div>
+  <div id="pbody"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),api=(p,o)=>fetch('/api/'+p,o).then(async r=>{let j=null;try{j=await r.json()}catch(e){}
+  if(j===null||typeof j!='object')j={};if(!r.ok){j._status=r.status;if(!j.detail)j.detail='Server error '+r.status}return j});
+const J=(m,b)=>({method:m,headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid=()=>Math.random().toString(36).slice(2,10);
+// Reads a Server-Sent-Events body: copes with \r\n, events split across chunks, comments, and a bad line (skipped, not fatal).
+// on(e) returning false stops reading.
+async function readSSE(res,on){
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',cr='';
+  const one=blk=>{const data=[];for(const ln of blk.split('\n'))if(ln.startsWith('data:'))data.push(ln.slice(ln[5]==' '?6:5));
+    if(!data.length)return false;let e;try{e=JSON.parse(data.join('\n'))}catch(err){console.warn('Fleex: skipped a broken event',err);return false}
+    return on(e)===false};
+  for(;;){
+    const {done,value}=await rd.read();if(done)break;
+    let s=cr+dec.decode(value,{stream:true});cr='';if(s.endsWith('\r')){cr='\r';s=s.slice(0,-1)}
+    buf+=s.replace(/\r\n?/g,'\n');let k;
+    while((k=buf.indexOf('\n\n'))>=0){const blk=buf.slice(0,k);buf=buf.slice(k+2);if(one(blk)){try{await rd.cancel()}catch(e){}return}}
+  }
+  buf+=(cr?'\n':'')+dec.decode();if(buf.trim())one(buf);
+}
+async function must(res){if(!res.ok){let t='';try{t=(await res.json()).detail||''}catch(e){}throw new Error(t||'Server error '+res.status)}return res}
+let D={},cid=nid(),busy=false,cur='memories',mode='chat',att='',picked={};
+let PEND=null,RUNSTATE=null;  // PEND = the card the running job waits on: {e:event, cid:chat}; RUNSTATE = its task state
+
+async function load(){
+  D=await api('data');
+  if([...$('#model').options].map(o=>o.value).join('\n')!=D.models.join('\n')){const cur=$('#model').value;$('#model').innerHTML=D.models.map(m=>`<option value="${esc(m)}" ${m==(cur||D.default)?'selected':''}>${esc(m)}</option>`).join('')}  // FLEEX_PAGE_5B_V1 (2026-11-17): compares the model names, not only how many
+  drawChats();
+}
+let ALLCHATS=false;  // false = only the 5 most recent chats are listed
+function drawChats(){
+  const all=(D.chats||[]).filter(c=>!c.archived&&(c.kind||'chat')==mode),list=ALLCHATS?all:all.slice(0,5);
+  $('#chats').innerHTML=list.map(c=>
+    `<div class="nav chat${c.id==cid?' on':''}" title="${esc(c.title)}" onclick="openChat('${c.id}')"><span class="ic">${c.id==cid?'●':'·'}</span><span class="tx">${esc(c.title)}</span><i title="Archive" onclick="event.stopPropagation();arch('${c.id}',true)">⤓</i></div>`).join('')
+    ||'<div class="empty">No chats yet</div>';
+  setTimeout(a11y);
+  $('#chatmore').innerHTML=all.length>5?`<div class="nav more" onclick="ALLCHATS=!ALLCHATS;drawChats()"><span class="ic">${ALLCHATS?'▴':'▾'}</span><span class="tx">${ALLCHATS?'Show less':'View all ('+all.length+')'}</span></div>`:'';
+}
+let TOOLS_OPEN=(()=>{try{return localStorage.getItem('fleex.tools')=='1'}catch(e){return false}})();
+function drawTools(){$('#toollist').style.display=TOOLS_OPEN?'block':'none';$('#toolcaret').textContent=TOOLS_OPEN?'▴':'▾'}
+function toggleTools(){TOOLS_OPEN=!TOOLS_OPEN;try{localStorage.setItem('fleex.tools',TOOLS_OPEN?'1':'0')}catch(e){}drawTools()}
+function add(cls,t){const d=document.createElement('div');d.className=cls;d.textContent=t;$('#msgs').append(d);follow();return d}
+function det(s,b=''){const d=document.createElement('details');d.innerHTML=`<summary>${esc(s)}</summary><div style="white-space:pre-wrap"></div>`;d.lastChild.textContent=b;$('#msgs').append(d);follow();return d}
+const IDLE='🟢 Idle';
+function idle(){$('#status').textContent=IDLE}
+function flash(t){$('#status').textContent=t;setTimeout(()=>{if(!busy)idle()},4000)}
+function newChat(){cid=nid();$('#msgs').innerHTML='';STICK=true;$('#jump').style.display='none';if(!busy)idle();drawChats();drawPending()}
+async function openChat(id){
+  cid=id;drawChats();const c=await api('chats/'+id);if(cid!==id)return;  // the user clicked somewhere else while this loaded
+  $('#msgs').innerHTML='';STICK=true;
+  c.msgs.forEach((m,mi)=>{
+    if(m.role=='user'){add('m u',m.content);return}
+    const tr=m.trace||[];  // tool cards and pictures saved with the reply
+    tr.filter(t=>t.t=='tool').forEach(t=>{det('🔧 '+t.name,JSON.stringify(t.args,null,1)+(t.result?'\n\n→ '+t.result:''));showImg(t.result)});
+    fmt(add('m',''),m.content);
+    tr.filter(t=>t.t=='info').forEach(t=>add('m',t.text));
+    if(m.content)opSlot(id,mi,m);
+  });
+  $('#panel').style.display='none';follow();
+  if(busy&&RUN&&RUN.cid===id)RUN.resume();  // this chat's prompt is still being worked on
+  drawPending();
+}
+async function arch(id,v){await api(`chats/${id}/archive`,J('POST',{archived:v}));if(id==cid&&v)newChat();if(!v)show('archive');else if($('#panel').style.display=='flex')show();else load()}
+async function rmChat(id){await api('chats/'+id,J('DELETE'));show('archive')}
+async function ans(ok){
+  const a=$('#appr'),id=a.dataset.id||'';
+  // FLEEX_PAGE_5B_V1 (2026-11-17): the card is hidden only after the server has the answer; a failed post keeps it (and says so)
+  let r;try{r=await api('approve',J('POST',{ok,id}))}catch(e){r={detail:'Fleex could not be reached.'}}
+  if(r.detail&&r._status!=409){flash('⚠️ Your answer was NOT received ('+r.detail+'): the card is still here, answer again.');return}
+  a.style.display='none';
+  if(PEND&&PEND.e.id==id){PEND=null;drawPending()}
+  if(r.detail)flash('⚠️ '+r.detail);
+}
+// Shows the approval or picture card the running job is waiting on, but only while its own chat is open.
+function drawPending(){
+  const p=PEND,mine=!!p&&p.cid===cid,a=$('#appr'),io=$('#imgopt');
+  if(mine&&p.e.type=='approval'){
+    if(a.dataset.id!==(p.e.id||'')){a.dataset.id=p.e.id||'';a.classList.toggle('self',!!p.e.self_update);
+      $('#acmd').textContent=(p.e.self_update?'⚠️ ':'')+'The agent wants to run:\n'+p.e.command}
+    a.style.display='block';
+  }else a.style.display='none';
+  if(mine&&p.e.type=='image_options'){if(io.dataset.id!==(p.e.id||'x')){imgCard(p.e);io.dataset.id=p.e.id||'x'}io.style.display='block'}
+  else io.style.display='none';
+  if(!p){a.dataset.id='';io.dataset.id=''}
+}
+function a11y(){document.querySelectorAll('.nav[onclick]:not([tabindex]),i[onclick]:not([tabindex])').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button')})}
+document.addEventListener('keydown',e=>{
+  if((e.key=='Enter'||e.key==' ')&&e.target.matches&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}
+  else if(e.key=='Escape'&&$('#appr').style.display=='block')ans(false);  // Esc = Deny (the safe answer)
+});
+
+async function send(){
+  const t=$('#in').value.trim();if(!t)return;if(busy){flash(RUN&&RUN.cid!==cid?'⏳ Fleex is still working in another chat: wait, or press Stop':'⏳ Fleex is still working');return}
+  $('#in').value='';STICK=true;add('m u',t);const sentAtt=att;att='';const autoNow=$('#auto').checked;$('#auto').checked=false;  // FLEEX_AUTO_ONCE_V1: shell auto-approve covers one message only
+  const toCode=mode=='code'&&!$('#files').checked;     // FLEEX_C6_ATTACH_V1 (2026-11-17): /api/chat has no attach field, so the attached file goes into the text as [file: ...] like Browse does
+  return run(()=>fetch(toCode?'/api/code':'/api/chat',J('POST',{chat_id:cid,text:(sentAtt&&!toCode?`[file: ${sentAtt}] `:'')+t,model:$('#model').value,auto:autoNow,learn:$('#learn').checked,think:$('#think').value,attach:sentAtt,kind:mode})));
+}
+let RUN=null;  // the run that is working right now: which chat it belongs to, and how to redraw it
+const PHASE={planning:'Planning',running:'Working',verifying:'Checking the work',awaiting_approval:'⏳ Waiting for your approval',awaiting_input:'⏳ Waiting for your picture options'};
+async function run(start){
+  busy=true;
+  const my=cid,S={raw:'',rth:'',bub:null,th:null,tool:null},seen=[];  // my = the chat this prompt was sent from
+  let phase='Waiting for the model',t0=RESUME_T0||Date.now(),replay=false,last=0,ended=false,lost=0,gaveUp=false;RESUME_T0=0;RUNSTATE='planning';
+  const here=()=>cid===my;  // false while another chat is open: the run goes on, but only that chat's page is drawn on
+  const tick=setInterval(()=>{
+    const away=PEND&&PEND.cid!==cid,st=$('#status');
+    st.textContent=away?`⏳ Fleex is waiting for you in another chat · click to open it`:phase?`🔄 ${phase} · ${Math.round((Date.now()-t0)/1000)}s`:IDLE;
+    st.style.cursor=away?'pointer':'';st.onclick=away?()=>openChat(PEND.cid):null;
+    const at=$('#atime');if(PEND&&PEND.e.type=='approval'&&PEND.e.expires){const s=Math.max(0,Math.round(PEND.e.expires-Date.now()/1000));at.textContent=`counts as Deny in ${s}s`}else at.textContent='';
+  },500);
+  const draw=()=>{
+    if(!here())return;
+    const inl=[...S.raw.matchAll(/<think>([\s\S]*?)(<\/think>|$)/g)].map(x=>x[1]).join('\n');
+    const think=(S.rth+'\n'+inl).trim(),ans=S.raw.replace(/<think>[\s\S]*?(<\/think>|$)/g,'').trim();
+    if(think){S.th??=det('💭 thinking');S.th.lastChild.textContent=think;phase='Thinking'}
+    if(ans){S.bub??=add('m','');fmt(S.bub,ans);phase='Writing the answer'}
+    follow();
+  };
+  // FLEEX_PAGE_5B_V1 (C29): another tool's tool/result event (soft) never clears a waiting approval card: only its own answered / expired event does
+  const clearPend=(id,soft)=>{if(PEND&&PEND.cid===my&&(id===undefined||PEND.e.id==id)&&!(soft&&PEND.e.type=='approval')){PEND=null;if(!replay)drawPending()}};
+  const handle=e=>{
+    if(e.type=='delta'){S.raw+=e.text;draw()}
+    else if(e.type=='restart'){S.raw='';S.rth=''}  // Pause cut the answer halfway: it is written again from the start
+    else if(e.type=='think'){S.rth+=e.text;draw()}
+    else if(e.type=='tool'){clearPend(undefined,true);S.raw='';S.rth='';S.bub=S.th=null;S.tool=here()?det('🔧 '+e.name,JSON.stringify(e.args,null,1)):null;phase='Running '+e.name}
+    else if(e.type=='result'){clearPend(undefined,true);
+      if(here()){showImg(e.text);if(S.tool)S.tool.lastChild.textContent+='\n\n→ '+e.text}phase='Model is reading the result';follow()}
+    else if(e.type=='image_options'){PEND={e,cid:my};if(!replay)drawPending();phase='⏳ Waiting for your picture options'}
+    else if(e.type=='approval'){PEND={e,cid:my};if(!replay)drawPending();phase='⏳ Waiting for your approval'}
+    else if(e.type=='answered'){clearPend(e.id);phase='Working'}
+    else if(e.type=='approval_expired'){clearPend(e.id);if(here())add('m','⏱ Nobody answered the approval in time, so it counted as Deny.');phase='Working'}
+    else if(e.type=='state'){RUNSTATE=e.state;if(PHASE[e.state]&&!/^Running /.test(phase))phase=PHASE[e.state]}
+    else if(e.type=='status'){phase=e.text}
+    else if(e.type=='info'){if(here())add('m',e.text)}
+    else if(e.type=='error'){if(here())add('m','⚠️ '+e.text)}
+    if(e.type=='done'||e.type=='error'){ended=true;clearPend()}
+  };
+  const take=e=>{
+    if(e.seq){if(e.seq<=last)return;last=e.seq}  // after a reconnect the server may send an event twice: draw it once
+    seen.push(e);handle(e);if(e.type=='done'||e.type=='error')return false;
+  };
+  // coming back to this chat while it is still working: openChat has redrawn the saved messages, now replay what happened so far
+  RUN={cid:my,resume(){S.raw='';S.rth='';S.bub=S.th=S.tool=null;replay=true;seen.forEach(handle);replay=false;drawPending()}};
+  try{
+    let res=await must(await start());load();  // the chat now exists on the server: show it in the sidebar right away
+    for(;;){
+      try{if(res)await readSSE(res,take)}catch(e){}  // a cut connection is not the end of the job
+      if(ended)break;
+      // the stream was cut but the job may still be running (PC slept, network blip): pick it up where it stopped.
+      // There is no attempt limit while Fleex says the job is running; only Fleex itself saying it ended stops this.
+      let st=null;
+      try{st=await api('run/state')}catch(e){st=null}
+      if(st&&st.version){
+        if(st.running!==my)break;                    // the job has ended: its answer is saved (shown below)
+        lost=0;phase='Reconnecting';
+      }else if(st&&st._status==404){break}           // an older Fleex without run/state
+      else{                                          // Fleex cannot be reached: keep trying, never show Idle for this
+        lost++;phase=`⚠️ Lost contact with Fleex, retrying (${lost})`;
+        if(lost>=120){gaveUp=true;break}             // about 20 minutes without any answer
+      }
+      await new Promise(r=>setTimeout(r,Math.min(500*Math.max(1,lost),10000)));
+      res=null;
+      if(st&&st.version){try{res=await must(await fetch('/api/run/stream?after='+last))}catch(e){res=null}}
+    }
+  }catch(err){if(here())add('m','⚠️ '+(err.message||err))}
+  clearInterval(tick);busy=false;PEND=null;drawPending();$('#status').onclick=null;$('#status').style.cursor='';
+  if(!ended&&here())api('chats/'+my).then(c=>{if(cid===my&&c.msgs&&c.msgs.length&&c.msgs[c.msgs.length-1].role=='assistant')openChat(my)}).catch(()=>{});  // the answer was saved meanwhile
+  if(here()&&S.bub)api('chats/'+my).then(c=>{if(cid!==my)return;const k=c.msgs.map(x=>x.role).lastIndexOf('assistant');if(k>=0)opSlot(my,k,c.msgs[k])}).catch(()=>{});if(RUN&&RUN.cid===my)RUN=null;
+  if(gaveUp){$('#status').textContent='⚠️ Fleex has not answered for about 20 minutes. Is its window still open? Refresh this page when it is running again.';return}
+  idle();load().then(()=>{if($('#panel').style.display=='flex'&&['events','memories','skills','gallery'].includes(cur))show()}).catch(()=>{});
+}
+
+const F={memories:[['text','fact to remember']],skills:[['id','skill name'],['text','steps']],events:[['title','event title'],['start','','dt']]};
+const L={memories:i=>(i.topic?'<span style="color:var(--dim)">['+esc(i.topic)+']</span> ':'')+esc(i.text)+(i.was?' <span style="color:var(--dim)" title="Previously: '+esc(i.was)+'">(edited)</span>':''),skills:i=>'<b>'+esc(i.id)+'</b>'+(i.auto?' <span style="color:var(--dim)">· learned by Fleex'+(i.uses?' · used '+i.uses+'×':'')+'</span>':(i.uses?' <span style="color:var(--dim)">· used '+i.uses+'×</span>':''))+' — '+esc(i.text),events:i=>`${esc(i.start.replace('T',' '))} · ${esc(i.title)}`};
+async function show(k){
+  if(k)cur=k;await load();$('#panel').style.display='flex';$('#ptitle').textContent=cur=='events'?'calendar':cur;$('#panel').style.inset=['events','gallery','cookbook','library'].includes(cur)?'6% 8%':'8% 18%';applySize();
+  $('#ptidy').style.display=['events','gallery','cookbook','library'].includes(cur)?'none':'';$('#pdeep').style.display=cur=='memories'?'':'none';$('#pproc').style.display=cur=='memories'?'':'none';
+  if(cur=='research')return showR();
+  if(cur=='events')return showCal();
+  if(cur=='gallery')return showG();
+  if(cur=='cookbook')return showCB();
+  if(cur=='library')return showLib();
+  let h='';
+  if(cur=='archive')h=D.chats.filter(c=>c.archived).map(c=>`<div class="row"><span>${esc(c.title)} (${c.n} msgs)</span><span><button onclick="openChat('${c.id}')">Open</button> <button onclick="arch('${c.id}',false)">Restore</button> <button onclick="rmChat('${c.id}')">Delete</button></span></div>`).join('')||'<i>No archived chats.</i>';
+  else{
+    h=D[cur].map((i,n)=>`<div class="row"><span>${L[cur](i)}</span><button data-id="${esc(i.id)}" onclick="del(this.dataset.id)">✕</button></div>`).join('')||'<i>Nothing yet. The agent can add items here itself.</i>';
+    h+=`<div class="row">${F[cur].map(([k,p,dt],n)=>`<input id="f${n}" ${dt?'type="datetime-local"':''} placeholder="${p}" style="flex:1">`).join('')}<button class="pri" onclick="addItem()">Add</button></div>`;
+  }
+  $('#pbody').innerHTML=(cur=='memories'?memHead():'')+h;
+}
+async function addItem(){
+  const o={};F[cur].forEach(([k],n)=>o[k]=$('#f'+n).value.trim());
+  if(!Object.values(o).every(Boolean))return;
+  if(o.start)o.start=o.start.replace('T',' ');
+  await api(cur,J('POST',o));show();
+}
+async function del(id){await api(`${cur}/${encodeURIComponent(id)}`,J('DELETE'));show()}
+async function tidy(){
+  const r=await api('tidy/'+(cur=='archive'?'chats':cur),J('POST'));
+  flash(r.removed?`✨ Tidy removed ${r.removed} duplicate(s)`:'✨ Nothing to tidy: no duplicates found');show();
+}
+function showR(){
+  $('#pbody').innerHTML=`<textarea id="rt" rows="3" placeholder="e.g. How to roast a duck so the skin stays crispy" style="border:1px solid var(--line);border-radius:6px;padding:8px"></textarea>
+  <div class="row"><span>Rounds <select id="rr"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></span><span><button class="pri" id="rgo" onclick="startR()">▶ Start</button> <button onclick="fetch('/api/research/stop',J('POST'));$('#rprog').textContent+='Stopping after the current step…\n'">⏹ Stop</button></span></div>
+  <div id="rprog" style="color:var(--dim);white-space:pre-wrap;max-height:120px;overflow:auto"></div>`+
+  D.research.slice().reverse().map(r=>`<div class="row"><span>${esc(r.topic)}</span><span><button onclick="viewR('${r.id}')">View</button> <button onclick="delR('${r.id}')">✕</button></span></div>`).join('');
+}
+async function startR(){
+  const topic=$('#rt').value.trim();if(!topic)return;
+  $('#rgo').disabled=true;const P=$('#rprog');P.textContent='';
+  try{
+    const res=await must(await fetch('/api/research',J('POST',{topic,rounds:+$('#rr').value,model:$('#model').value})));
+    let fin=null;
+    await readSSE(res,e=>{
+      if(e.type=='progress'){P.textContent+=e.text+'\n';P.scrollTop=P.scrollHeight}
+      else if(e.type=='error')P.textContent+='⚠️ '+e.text+'\n';
+      else if(e.type=='stopped')P.textContent+='⏹ Stopped. Nothing was saved.\n';
+      else if(e.type=='done'){fin=e;return false}
+    });
+    if(fin){await show();return viewR(fin.id)}
+  }catch(err){P.textContent+='⚠️ '+err}
+  $('#rgo').disabled=false;
+}
+function viewR(id){const r=D.research.find(x=>x.id==id);$('#pbody').innerHTML='<button onclick="show()">← Back</button><div class="m" style="margin-top:10px"></div>';$('#pbody').lastChild.textContent=r.report}
+async function delR(id){await api('research/'+id,J('DELETE'));show()}
+let cm=new Date();cm.setDate(1);
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function showCal(){
+  const y=cm.getFullYear(),m=cm.getMonth(),lead=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),td=ymd(new Date());
+  let cells=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="ch">${d}</div>`).join('')+'<div></div>'.repeat(lead);
+  for(let d=1;d<=n;d++){
+    const key=`${y}-${pad(m+1)}-${pad(d)}`;
+    const ev=D.events.map((e,i)=>[e,i]).filter(([e])=>e.start.slice(0,10)==key)
+      .map(([e,i])=>`<div class="ev" title="Click to delete" data-id="${esc(e.id)}" onclick="event.stopPropagation();delEv(this.dataset.id)">${esc(e.start.slice(11,16))} ${esc(e.title)}</div>`).join('');
+    cells+=`<div class="cd${key==td?' td':''}" onclick="addEv('${key}')"><b>${d}</b>${ev}</div>`;
+  }
+  $('#pbody').innerHTML=`<div class="row"><label><input type="checkbox" ${D.notify?'checked':''} onchange="api('cookbook/settings',J('POST',{notify:this.checked}))"> 🔔 Windows reminders (30d, 14d, 7d, 24h before each event)</label><button onclick="ntfTest()">Send test</button></div><div class="row"><button onclick="mv(-1)">◀</button><span>${cm.toLocaleString('default',{month:'long',year:'numeric'})} <button onclick="cm=new Date();cm.setDate(1);show()">Today</button></span><button onclick="mv(1)">▶</button></div><div class="cal">${cells}</div><div style="color:var(--dim);margin-top:8px">Click a day to add an event, click an event to delete it. You can also ask the agent to add, move, or remove events.</div>`;
+}
+async function ntfTest(){const r=await api('notify/test',J('POST'));flash(r.ok?'🔔 Test notification sent':'⚠️ Windows did not show it: check Focus Assist and notification settings')}
+function mv(k){cm.setMonth(cm.getMonth()+k);show()}
+async function addEv(day){const t=prompt('Event title for '+day+'?');if(!t)return;const tm=prompt('Time (HH:MM, 24h)','09:00')||'09:00';await api('events',J('POST',{title:t,start:day+' '+tm}));show()}
+async function delEv(id){const e=D.events.find(x=>x.id==id);if(e&&confirm(`Delete "${e.title}" (${e.start})?`)){await api('events/'+e.id,J('DELETE'));show()}}
+let G=[];
+async function showG(){
+  const g=await api('gallery');G=g.files;
+  $('#pbody').innerHTML=`<div class="row"><span style="color:var(--dim)">Folder: ${esc(g.dir)}</span><label class="pri" style="padding:5px 10px;border:1px solid var(--ac);border-radius:6px;cursor:pointer">＋ Add picture<input type="file" accept="image/*" multiple hidden onchange="upG(this.files)"></label></div><div class="gal">`+
+  (G.map((f,i)=>`<div class="gi"><a href="/gallery/${encodeURIComponent(f)}" target="_blank" rel="noopener noreferrer"><img src="/gallery/${encodeURIComponent(f)}" loading="lazy"></a><div>${esc(f)}</div><button onclick="delG(${i})">✕</button></div>`).join('')||'<i>No pictures yet. Add one, then ask the agent to edit it. Pictures it edits show up here automatically.</i>')+'</div>';
+}
+async function upG(files){const bad=[];for(const f of files){try{const r=await fetch('/api/gallery/upload?name='+encodeURIComponent(f.name),{method:'POST',body:f});if(!r.ok){let d='';try{d=(await r.json()).detail||''}catch(e){}bad.push(f.name+(d?' ('+d+')':''))}}catch(e){bad.push(f.name+' (Fleex could not be reached)')}}showG();if(bad.length)flash('⚠️ Not added: '+bad.join('; '))}   // FLEEX_PAGE_5B_V1: failed uploads are shown
+async function delG(i){await api('gallery/'+encodeURIComponent(G[i]),J('DELETE'));showG()}
+async function unload(){await api('unload',J('POST'));flash('⏻ Model unloaded from memory')}
+function fmt(el,text){
+  el.textContent='';
+  text.split('```').forEach((part,i)=>{
+    if(i%2==0){const s=document.createElement('span');s.textContent=part;el.append(s);return}
+    const nl=part.indexOf('\n'),lang=(nl<0?part:part.slice(0,nl)).trim(),code=nl<0?'':part.slice(nl+1).replace(/\n$/,'');
+    const w=document.createElement('div');w.className='code';
+    w.innerHTML=`<div class="ch2"><span>${esc(lang||'code')}</span><span><button>Copy</button> <button>Save…</button></span></div><pre></pre>`;
+    w.querySelector('pre').textContent=code;
+    const [cp,sv]=w.querySelectorAll('button');
+    cp.onclick=()=>navigator.clipboard.writeText(code);
+    sv.onclick=()=>saveCode(code,lang);
+    el.append(w);
+  });
+}
+async function saveCode(code,lang){
+  const ext={python:'py',py:'py',javascript:'js',js:'js',html:'html',css:'css',bash:'sh',powershell:'ps1',bat:'bat',json:'json',c:'c',cpp:'cpp',java:'java',rust:'rs',go:'go',sql:'sql'}[lang.toLowerCase()]||'txt';
+  const p=prompt('Save to which path?',D.code_dir+'\\script.'+ext);if(!p)return;
+  let r=await api('save_code',J('POST',{path:p,content:code}));
+  if(r.exists&&confirm('That file exists. Overwrite it?'))r=await api('save_code',J('POST',{path:p,content:code,overwrite:true}));
+  flash(r.saved?'💾 Saved '+r.saved:(r.exists?'Not saved':'⚠️ '+(r.detail||'Could not save')));
+}
+function setMode(m){
+  picked[mode]=$('#model').value;mode=m;newChat();
+  const code=m=='code',opts=[...$('#model').options].map(o=>o.value);
+  $('#model').value=picked[m]||(code?opts.find(x=>/coder/i.test(x)):D.default)||$('#model').value;
+  $('#mchat').className=code?'':'pri';$('#mcode').className=code?'pri':'';
+  $('#think').style.display=code?'none':'';$('#attach').style.display=code?'':'none';$('#fileslbl').style.display=code?'':'none';
+  $('#in').placeholder=code?'Ask a coding question…  (Enter to send)':'Message Fleex…  (Enter to send, Shift+Enter for a new line)';
+  $('#status').textContent=code&&!/coder/i.test($('#model').value)?'⚠️ No coder model found. Pull one in the Cookbook (a Qwen3-Coder model)':IDLE;
+  load();
+}
+let CB={};
+const FITC={PERFECT:'#46d369',GOOD:'#9fd8e8',OFFLOAD:'#e8c36a','TOO BIG':'#e8707a'};
+async function showCB(){
+  if(cbm=='hf')return showHF();
+  const c=await api('cookbook'),hw=c.hardware;CB=c;
+  const rows=c.models.map((m,i)=>`<tr><td style="color:${FITC[m.fit]}">${m.fit}</td><td>${esc(m.name)}<span style="color:var(--dim)"> · ${esc(m.note)}</span></td><td>${m.size_gb.toFixed(1)}G</td><td>${m.tps?'~'+m.tps+' t/s':'–'}</td><td style="color:var(--dim)">${esc(m.tags)}</td><td>${m.installed?`<button onclick="cbDefault(${i})">${m.default?'★ default':'Make default'}</button> <button onclick="cbDel(${i})">🗑</button>`:`<button class="pri" onclick="cbPull(${i})">⬇ Pull</button>`}</td></tr>`).join('');
+  $('#pbody').innerHTML=`<div class="row"><span><button class="pri">Ollama library</button> <button onclick="cbMode('hf')">🤗 Hugging Face</button></span></div><div class="row"><span>🖥 ${esc(hw.gpu||'GPU not detected')} · ${hw.ram_gb?hw.ram_gb.toFixed(0)+' GB RAM · ':''}${hw.cores} cores</span><span>VRAM <input id="vram" type="number" value="${hw.vram_gb}" style="width:64px" onchange="cbVram()"> GB</span></div>
+  <div class="row"><input id="pullname" placeholder="Pull any model by name, e.g. mistral:7b" style="flex:1"><button class="pri" onclick="cbPull(-1)">⬇ Pull</button></div>
+  <div id="cbprog" style="color:var(--dim);min-height:18px;margin:6px 0"></div>
+  <table style="width:100%;border-collapse:collapse"><tr style="color:var(--dim)"><th>FIT</th><th>MODEL</th><th>SIZE</th><th>EST. SPEED</th><th>TAGS</th><th></th></tr>${rows}</table>
+  <div style="color:var(--dim);margin-top:8px">Sizes and speeds are estimates. Set VRAM above if it was detected wrongly.</div>`;
+}
+async function cbVram(){await api('cookbook/settings',J('POST',{vram_gb:+$('#vram').value}));showCB()}
+async function cbDefault(i){await api('cookbook/settings',J('POST',{default_model:CB.models[i].name}));showCB()}
+async function cbDel(i){const n=CB.models[i].name;if(!confirm('Delete '+n+' from this PC?'))return;const r=await api('cookbook/delete',J('POST',{model:n}));if(r.detail){flash('⚠️ '+r.detail);return}await load();showCB()}
+async function cbPull(i,direct){
+  const name=direct||(i<0?$('#pullname').value.trim():CB.models[i].name);if(!name)return;const P=$('#cbprog');P.textContent='⬇ Starting '+name+'…';
+  try{
+    const res=await must(await fetch('/api/cookbook/pull',J('POST',{model:name})));
+    let ok=false;
+    await readSSE(res,e=>{
+      if(e.type=='progress')P.textContent='⬇ '+name+': '+e.text;
+      else if(e.type=='error')P.textContent='⚠️ '+e.text;
+      else if(e.type=='done'){ok=true;return false}
+    });
+    if(ok){await load();await showCB();$('#cbprog').textContent='✅ '+name+' is ready'}
+  }catch(err){P.textContent='⚠️ '+err}
+}
+let cbm='lib',hfq='',hfs='trendingScore',hfAll=false;
+const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'k':n;
+function cbMode(m){cbm=m;showCB()}
+async function showHF(){
+  $('#pbody').innerHTML='<div style="color:var(--dim)">Loading from Hugging Face…</div>';
+  const r=await api(`cookbook/hf?q=${encodeURIComponent(hfq)}&sort=${hfs}`),hw=r.hardware;
+  const rows=r.models.filter(m=>hfAll||m.fit!='TOO BIG').map(m=>`<tr><td style="color:${FITC[m.fit]}">${m.fit}</td><td>${esc(m.id)}</td><td>${m.params_b.toFixed(1)}B</td><td>${m.size_gb.toFixed(1)}G</td><td>${m.tps?'~'+m.tps+' t/s':'–'}</td><td>${m.ctx?Math.round(m.ctx/1024)+'k':'–'}</td><td style="color:var(--dim)">↓${fmtN(m.downloads)}</td><td>${m.installed?'✓ installed':`<button class="pri" data-pull="${esc(m.pull)}" onclick="cbPull(-1,this.dataset.pull)">⬇ Pull</button>`}</td></tr>`).join('');
+  $('#pbody').innerHTML=`<div class="row"><span><button onclick="cbMode('lib')">Ollama library</button> <button class="pri">🤗 Hugging Face</button></span><span style="color:var(--dim)">🖥 ${esc(hw.gpu||'GPU')} · VRAM ${hw.vram_gb} GB</span></div>
+  <div class="row"><input id="hfq" value="${esc(hfq)}" placeholder="Search GGUF models, e.g. qwen coder (Enter)" style="flex:1" onkeydown="if(event.key=='Enter'){hfq=this.value;showHF()}">
+    <select onchange="hfs=this.value;showHF()">${[['trendingScore','Trending'],['downloads','Downloads'],['likes','Likes'],['lastModified','Recently updated']].map(([v,t])=>`<option value="${v}" ${v==hfs?'selected':''}>${t}</option>`).join('')}</select>
+    <label><input type="checkbox" ${hfAll?'checked':''} onchange="hfAll=this.checked;showHF()"> show too big</label></div>
+  <div id="cbprog" style="color:var(--dim);min-height:18px;margin:6px 0">${r.error?'⚠️ '+esc(r.error):''}</div>
+  <table style="width:100%;border-collapse:collapse"><tr style="color:var(--dim)"><th>FIT</th><th>MODEL</th><th>PARAMS</th><th>SIZE</th><th>EST. SPEED</th><th>CTX</th><th></th><th></th></tr>${rows}</table>
+  <div style="color:var(--dim);margin-top:8px">⚠️ Hugging Face models run through Ollama but may not support tool calling, so they can be weak as Fleex's main model. Sizes assume a Q4_K_M quant. Mixture-of-experts models are rated by total size, so they may run faster than shown.</div>`;
+}
+async function pickFiles(forAtt){
+  $('#status').textContent='📂 Choose a file in the window that opened (it may be behind your browser)…';
+  let r;try{r=await api('pick_files',J('POST'))}catch(e){r={paths:[],error:String(e)}}
+  if(r.error){flash('⚠️ '+r.error);return}
+  if(!r.paths.length){busy?0:idle();return}  // window closed without choosing
+  if(forAtt){att=r.paths[0];$('#status').textContent='📎 '+att;return}
+  $('#in').value=r.paths.map(p=>`[file: ${p}]`).join(' ')+' '+$('#in').value;$('#in').focus();flash('📎 Added '+r.paths.length+' file(s) to your message');
+}
+async function upImg(file){
+  if(!file)return;
+  const name=file.name&&file.name!='image.png'?file.name:'pasted_'+Date.now()+'.png';
+  let r;try{r=await (await fetch('/api/gallery/upload?name='+encodeURIComponent(name),{method:'POST',body:file})).json()}catch(e){r={detail:'Fleex could not be reached.'}}   // FLEEX_PAGE_5B_V1: a failed upload is shown
+  if(r.path){$('#in').value=`[image: ${r.path}] `+$('#in').value;$('#in').focus();flash('🖼 Image attached: '+r.name)}
+  else flash('⚠️ Could not attach that image'+(r.detail?': '+r.detail:''))
+}
+$('#in').addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();upImg(f)}});
+// --- resizable: tool windows (size remembered per tool), left sidebar, prompt box ---
+const SZ=(()=>{try{return JSON.parse(localStorage.getItem('fleex.sizes')||'{}')}catch(e){return{}}})();
+const saveSz=()=>{try{localStorage.setItem('fleex.sizes',JSON.stringify(SZ))}catch(e){}};
+function applySize(){const p=$('#panel'),s=SZ[cur];p.style.width=s?s.w+'px':'';p.style.height=s?s.h+'px':'';
+  if(s&&s.x!=null){p.style.inset='auto';p.style.left=Math.min(Math.max(s.x,0),Math.max(0,innerWidth-120))+'px';p.style.top=Math.min(Math.max(s.y,0),Math.max(0,innerHeight-60))+'px'}}
+function resetSize(){delete SZ[cur];saveSz();const p=$('#panel');p.style.inset=['events','gallery','cookbook','library'].includes(cur)?'6% 8%':'8% 18%';applySize()}
+let r0=null;
+$('#panel').addEventListener('pointerdown',()=>{const b=$('#panel').getBoundingClientRect();r0=[b.width,b.height]});
+document.addEventListener('pointerup',()=>{if(!r0)return;const b=$('#panel').getBoundingClientRect();
+  if(Math.abs(b.width-r0[0])>2||Math.abs(b.height-r0[1])>2){SZ[cur]={w:Math.round(b.width),h:Math.round(b.height),x:Math.round(b.left),y:Math.round(b.top)};saveSz()}r0=null});
+// --- move a tool window by dragging its title bar (buttons in the bar still just click) ---
+// a tool window always stays whole inside the browser window, however it is dragged or the window is squeezed
+function keepPanelIn(){const p=$('#panel'),b=p.getBoundingClientRect();if(!b.width)return;
+  const x=Math.max(8,Math.min(b.left,innerWidth-b.width-8)),y=Math.max(8,Math.min(b.top,innerHeight-b.height-8));
+  if(Math.abs(x-b.left)<1&&Math.abs(y-b.top)<1)return;
+  p.style.inset='auto';p.style.width=b.width+'px';p.style.height=b.height+'px';p.style.left=x+'px';p.style.top=y+'px'}
+new ResizeObserver(keepPanelIn).observe($('#panel'));addEventListener('resize',keepPanelIn);
+(()=>{const p=$('#panel'),h=$('#phead');let d=null;
+  h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const b=p.getBoundingClientRect();
+    d={dx:e.clientX-b.left,dy:e.clientY-b.top,w:b.width};
+    p.style.inset='auto';p.style.width=b.width+'px';p.style.height=b.height+'px';p.style.left=b.left+'px';p.style.top=b.top+'px';h.setPointerCapture(e.pointerId)});
+  h.addEventListener('pointermove',e=>{if(!d)return;
+    p.style.left=Math.min(Math.max(e.clientX-d.dx,120-d.w),innerWidth-120)+'px';p.style.top=Math.min(Math.max(e.clientY-d.dy,0),innerHeight-40)+'px';keepPanelIn()});
+  const end=()=>{if(!d)return;d=null;const b=p.getBoundingClientRect();
+    SZ[cur]={w:Math.round(b.width),h:Math.round(b.height),x:Math.round(b.left),y:Math.round(b.top)};saveSz()};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)})();
+(()=>{const g=$('#grip'),root=document.documentElement;
+  try{const w=localStorage.getItem('fleex.side');if(w)root.style.setProperty('--sw',w+'px')}catch(e){}
+  g.addEventListener('pointerdown',e=>{g.setPointerCapture(e.pointerId);g.classList.add('on')});
+  g.addEventListener('pointermove',e=>{if(g.classList.contains('on'))root.style.setProperty('--sw',Math.min(Math.max(e.clientX,140),Math.round(innerWidth*0.5))+'px')});
+  g.addEventListener('pointerup',()=>{g.classList.remove('on');try{localStorage.setItem('fleex.side',Math.round($('#side').getBoundingClientRect().width))}catch(e){}});
+  g.addEventListener('dblclick',()=>{root.style.removeProperty('--sw');try{localStorage.removeItem('fleex.side')}catch(e){}})})();
+try{const h=localStorage.getItem('fleex.inh');if(h)$('#in').style.height=h+'px'}catch(e){}
+$('#in').addEventListener('pointerup',()=>{try{localStorage.setItem('fleex.inh',$('#in').offsetHeight)}catch(e){}});
+// --- notices from the quiet memory/skill learning that runs after each reply ---
+let PAUSED=false;
+function drawPause(p){PAUSED=!!p;$('#paused').hidden=!PAUSED;$('#pausebtn').textContent=PAUSED?'▶ Resume':'⏸ Pause'}
+async function setPause(on){const b=$('#pausebtn');b.disabled=true;if(on)flash('⏸ Pausing: unloading the models…');
+  try{const r=await api('pause',J('POST',{on}));if(r.detail)flash('⚠️ '+r.detail);else{drawPause(r.paused);flash(r.paused?'⏸ Paused: the graphics card is free':'▶ Resumed')}}finally{b.disabled=false}}
+api('pause').then(r=>{if(!r.detail)drawPause(r.paused)}).catch(()=>{});
+setInterval(async()=>{try{const r=await api('notes');(r.notes||[]).forEach(n=>add('m',n))}catch(e){}},4000);
+async function deepTidy(){$('#status').textContent='🔎 Comparing memories by meaning… this can take a minute';const r=await api('tidy/memories-deep',J('POST'));flash(r.error?'⚠️ '+r.error:(r.removed?`🔎 Merged ${r.removed} duplicate(s) that were worded differently`:'🔎 No hidden duplicates found'));show()}
+function showImg(t){const m=(t||'').match(/\[\[image:([^\]]+)\]\]/);if(!m)return;const im=document.createElement('img');im.src='/gallery/'+encodeURIComponent(m[1]);im.style.cssText='max-width:min(480px,100%);border-radius:8px;margin:6px 0;display:block;cursor:pointer';im.onclick=()=>window.open(im.src,'_blank','noopener,noreferrer');$('#msgs').append(im);im.onload=follow;follow()}
+const fmtT=s=>s<90?Math.round(s)+' s':Math.round(s/60)+' min';
+function editCard(e){
+  window.IMG=e;
+  const opts=e.models.map(m=>`<option value="${m.id}" ${m.id==e.choice.model?'selected':''}>${esc(m.label)}</option>`).join('');
+  const SZN={small:'Small',medium:'Medium',large:'Large',original:'Original'},szs=Object.keys((e.dims||{})[e.choice.model]||{});
+  const sizeOpts=szs.map(k=>`<option value="${k}" ${k==(e.size||'medium')?'selected':''}>${SZN[k]||k}</option>`).join('');
+  $('#imgopt').innerHTML=`<div style="margin-bottom:6px">🖌️ <b>Edit picture</b></div>
+   <div style="margin-bottom:8px"><label><input type="checkbox" id="ed_mine" onchange="edMine()"> Use my words exactly</label>
+    <textarea id="ed_prompt" rows="3" style="border:1px solid var(--line);border-radius:6px;padding:6px;margin-top:4px">${esc(e.prompt)}</textarea>
+    <div style="color:var(--dim);font-size:11px">This is exactly what the picture model gets. You can change it.</div></div>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    Model <select id="ed_model" onchange="editCalc()">${opts}</select>
+    ${sizeOpts?`Size <select id="ed_size" onchange="editCalc()" title="The picture keeps its shape. Original = its own size (up to a safe limit)">${sizeOpts}</select>`:''}
+    <span id="ed_strbox">Change strength <input id="ed_strength" type="number" min="0.1" max="0.95" step="0.05" value="${e.strength}" style="width:70px">
+    <span style="color:var(--dim)">0.3 = small change · 0.6 = clear change · 0.9 = mostly redrawn</span></span>
+   </div>
+<div id="ed_info" style="color:var(--dim);margin:6px 0"></div>
+   <button class="pri" onclick="editGo(true)">▶ Redraw</button> <button onclick="editGo(false)">Cancel</button>`;
+  $('#imgopt').style.display='block';editCalc();
+}
+function edMine(){const e=window.IMG,t=$('#ed_prompt');
+  if($('#ed_mine').checked){t.dataset.fleex=t.value;t.value=e.user_prompt||t.value}else t.value=t.dataset.fleex||e.prompt}
+function editCalc(){const e=window.IMG,m=$('#ed_model').value,sb=$('#ed_size'),s=sb?sb.value:'';$('#ed_strbox').style.display=m=='qwen'?'none':'';
+  const t=typeof e.times[m]=='object'?e.times[m][s]:e.times[m],d=e.dims&&e.dims[m]&&e.dims[m][s];
+  if(sb)[...sb.options].forEach(o=>{const x=e.dims[m][o.value];o.textContent=({small:'Small',medium:'Medium',large:'Large',original:'Original'}[o.value]||o.value)+(x?' \u00B7 '+x[0]+'\u00D7'+x[1]:'')});
+  $('#ed_info').textContent=(d?'Result: '+d[0]+'\u00D7'+d[1]+' \u00B7 ':'')+'about '+fmtT(t)+(m=='qwen'?' (a rough guess for Qwen-Image)':'')}
+function editGo(ok){const id=imgDone();fetch('/api/image/choose',J('POST',ok?{id,prompt:$('#ed_prompt').value.trim(),model:$('#ed_model').value,strength:parseFloat($('#ed_strength').value),size:$('#ed_size')?$('#ed_size').value:undefined}:{id,cancel:true}))}
+function imgDone(){const io=$('#imgopt'),id=io.dataset.id&&io.dataset.id!='x'?io.dataset.id:undefined;io.style.display='none';if(PEND&&PEND.e.type=='image_options'){PEND=null;drawPending()}return id}
+function imgCard(e){
+  if(e.edit)return editCard(e);
+  const c=e.choice,sel=(id,opts,cur)=>`<select id="${id}" onchange="imgCalc()">${opts.map(([v,t])=>`<option value="${v}" ${v==cur?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  window.IMG=e;
+  const models=e.models||[{id:'zimage',label:'Z-Image-Turbo'}];
+  $('#imgopt').innerHTML=`<div style="margin-bottom:6px">🎨 <b>Picture options</b> <span style="color:var(--dim)">${esc(e.prompt.slice(0,140))}</span></div>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    Model ${sel('io_model',models.map(m=>[m.id,m.label]),c.model||models[0].id)}
+    Drawn at ${sel('io_size',[['small','small · 512'],['medium','medium · 768'],['large','large · 1024']],c.size)}
+    Shape ${sel('io_aspect',[['square','square'],['landscape','landscape'],['portrait','portrait']],c.aspect)}
+    Format ${sel('io_fmt',[['png','PNG'],['jpg','JPG'],['webp','WEBP']],c.format)}
+   </div>
+   <div id="io_info" style="color:var(--dim);margin:6px 0"></div>
+   <button class="pri" onclick="imgGo(true)">▶ Generate</button> <button onclick="imgGo(false)">Cancel</button>`;
+  $('#imgopt').style.display='block';imgCalc();
+}
+function imgCalc(){
+  const e=window.IMG,m=$('#io_model').value,
+        sz=$('#io_size').value,
+        s=e.sizes[sz],
+        a=$('#io_aspect').value;
+
+  const [w,h]=a=='square'
+    ? [s,s]
+    : a=='landscape'
+      ? [Math.floor(s*1.25),Math.floor(s*0.75)]
+      : [Math.floor(s*0.75),Math.floor(s*1.25)];
+
+  $('#io_info').textContent=
+    `Drawn at ${w}×${h} in about ${fmtT(e.times[m][sz][a])}${m=='qwen'?' (a rough guess for Qwen-Image)':''}. Final picture: ${w}×${h}, ${$('#io_fmt').value.toUpperCase()}`;
+}
+function imgGo(ok){const v=ok?{model:$('#io_model').value,size:$('#io_size').value,aspect:$('#io_aspect').value,format:$('#io_fmt').value}:{cancel:true},id=imgDone();fetch('/api/image/choose',J('POST',{id,...v}))}
+// --- second opinion and redo & compare: the reviewer model, only when you click; its thinking shows live ---
+function opSlot(chat,i,m){
+  const box=document.createElement('div');$('#msgs').append(box);
+  if(m&&m.review)rvShow(box,m.review,'\u{1F50D} Second opinion',chat,i);
+  if(m&&m.redo)rvShow(box,m.redo,'\u{1F501} Redo & compare');
+  const bar=document.createElement('div');box.prepend(bar);
+  {const b=document.createElement('button');b.className='op';b.textContent=m&&m.review?'\u{1F50D} Check again':'\u{1F50D} Second opinion';
+    const jobs=!!(m&&m.source&&m.source.jobs&&m.source.jobs.length);let sel=null;
+    b.title=jobs?'The reviewer model checks what this job really changed. Full: each changed file on its own, without Fleex\'s report, then how the files work together, then the report\'s claims against the checks (no time limit: it can take many minutes; Stop ends it). Quick: one call that also sees the report.'
+      :'The reviewer model checks this answer and the tool results it used, in one call (often a few minutes; Stop ends it).';
+    if(jobs){sel=document.createElement('select');sel.className='op';sel.innerHTML='<option value="full" selected>Full</option><option value="quick">Quick</option>'}
+    b.onclick=()=>rvRun('second_opinion','\u{1F50D} Second opinion',chat,i,box,b,sel?sel.value:'full');bar.append(b,' ');if(sel)bar.append(sel,' ')}
+  if(!(m&&m.redo)){const r=document.createElement('button');r.className='op';r.textContent='\u{1F501} Redo & compare';
+    r.title='The reviewer researches the question again with its own searches, then compares both answers (a few minutes)';
+    r.onclick=()=>rvRun('redo_compare','\u{1F501} Redo & compare',chat,i,box,r);bar.append(r)}
+}
+function rvThinkBox(box,label,text,open){  // a folded thinking section, like brain-9b's
+  const d=document.createElement('details');d.open=!!open;
+  d.innerHTML='<summary></summary><div style="white-space:pre-wrap;max-height:320px;overflow:auto"></div>';
+  d.firstChild.textContent='\u{1F4AD} '+label;d.lastChild.textContent=text||'';box.append(d);return d;
+}
+async function rvRun(kind,title,chat,i,box,b,mode){
+  if(busy){flash('Fleex is busy: wait for it to finish first');return}
+  const label=b.textContent;
+  busy=true;b.disabled=true;const t0=Date.now(),secs=()=>Math.round((Date.now()-t0)/1000);
+  let step='Starting',done=null,err='',think=null,live=[],boxes=[];
+  const tick=setInterval(()=>{b.textContent=title+' · '+secs()+'s';$('#status').textContent=title+': '+step+' · '+secs()+'s'},500);
+  try{
+    const res=await fetch('/api/'+kind,J('POST',{chat_id:chat,index:i,mode:mode||'full'}));
+    if(!res.ok){let t='';try{t=(await res.json()).detail}catch(e){}throw new Error(t||'Server error '+res.status)}
+    await readSSE(res,e=>{{
+        if(e.type=='progress')step=e.text;
+        else if(e.type=='step'){if(think)think.open=false;think=null;step=e.text;live.push(e.text)}
+        else if(e.type=='think'){if(!think)think=rvLive(boxes,box,'thinking · '+(live[live.length-1]||''),'',true);
+          const body=think.lastChild;body.textContent+=e.text;body.scrollTop=body.scrollHeight;follow()}
+        else if(e.type=='think_reset'){if(think){think.open=false;think.firstChild.textContent+=' (stopped; asked again)'}think=null}
+        else if(e.type=='done')done=e;else if(e.type=='error')err=e.text}});
+    if(!done&&!err)err='The connection to Fleex was lost before the review finished.';
+  }catch(e){err=String(e.message||e)}
+  clearInterval(tick);busy=false;idle();
+  boxes.forEach(d=>d.open=false);
+  if(done&&kind=='second_opinion'){boxes.forEach(d=>d.remove());box.querySelectorAll('.rv-so').forEach(d=>d.remove());b.disabled=false;b.textContent='\u{1F50D} Check again';rvShow(box,done,title,chat,i)}
+  else if(done){b.remove();boxes.forEach(d=>d.remove());rvShow(box,done,title)}
+  else{b.disabled=false;b.textContent=label;flash('⚠️ '+(err||'No result'))}
+}
+function rvLive(list,...a){const d=rvThinkBox(...a);list.push(d);return d}
+function rvShow(box,r,title,chat,i){
+  const w=document.createElement('div');if(chat!==undefined)w.className='rv-so';box.append(w);   // one block, so Check again can replace it
+  (r.thinking||[]).forEach(t=>{if(t.text)rvThinkBox(w,'thinking · '+t.step,t.text,false)});
+  const d=document.createElement('div');d.className='rv';d.textContent=title+' by '+r.model+'\n\n'+r.text;w.append(d);
+  if(r.fix===''){return}   // no finding with an exact quote: nothing to send to Fix these
+  const fx=document.createElement('button');fx.className='op';fx.textContent='\u{1F6E0} Fix these';
+  fx.title='Put the findings into your message box so Fleex fixes them (you can edit it before sending)';
+  fx.onclick=()=>rvFix(r,title,chat,i);w.append(fx);
+}
+// --- memory: status line and "Process now" (gpt-oss sorts the waiting notes in the background) ---
+function memHead(){const s=D.memory_status||{};
+  const ago=s.last?Math.max(1,Math.round((Date.now()/1000-s.last)/60)):0,when=!ago?'never':ago<90?ago+' min ago':Math.round(ago/60)+' h ago';
+  return `<div class="row" style="color:var(--dim)"><span>${s.running?'\u{1F9E0} gpt-oss is sorting your memories now…':
+    (s.waiting?s.waiting+' note(s) waiting':'Nothing waiting')+' · last sorted '+when+(s.note?' ('+esc(s.note)+')':'')}</span>
+    <span>sorted after ${s.idle_minutes||15} min idle, at start-up, or with Process now</span></div>`}
+async function memProcess(){
+  let r;try{r=await (await fetch('/api/memory/process',J('POST'))).json()}catch(e){r={detail:String(e)}}
+  if(r.detail){flash('⚠️ '+r.detail);return}
+  flash('\u{1F9E0} gpt-oss is sorting your memories in the background. Keep chatting: it pauses if you send a message.');
+  show();
+  const t=setInterval(async()=>{let s;try{s=await api('memory/status')}catch(e){clearInterval(t);return}
+    if(!s.running){clearInterval(t);if($('#panel').style.display=='flex'&&cur=='memories')show();if(s.note)flash('\u{1F9E0} Memory sorted: '+s.note)}},4000);
+}
+// --- auto-scroll: follow new text while you are at the bottom; stop when you scroll up to read ---
+let STICK=true;
+function follow(){const m=$('#msgs');if(STICK){m.scrollTop=m.scrollHeight;$('#jump').style.display='none'}else $('#jump').style.display=''}
+$('#msgs').addEventListener('scroll',()=>{const m=$('#msgs');STICK=m.scrollHeight-m.scrollTop-m.clientHeight<80;if(STICK)$('#jump').style.display='none'});
+// --- "Fix these": hand a review's findings to Fleex as your next message ---
+async function rvFix(r,title,chat,i){
+  if(busy){flash('Fleex is busy: wait for it to finish first');return}
+  if(r.fix!==undefined&&r.hashes&&Object.keys(r.hashes).length){   // the files must still be what the reviewer checked
+    let f=null;try{f=await (await fetch('/api/second_opinion_fresh',J('POST',{chat_id:chat,index:i}))).json()}catch(e){}
+    if(!f||!f.fresh){flash('Changed since this review: '+((f&&f.changed&&f.changed.join(', '))||'could not be checked')+'. Press Check again first.');return}
+  }
+  const findings=r.fix!==undefined?r.fix:String(r.text||'').split('\n\n(A = Fleex')[0].trim().slice(0,3500);
+  $('#in').value='Please fix the problems the reviewer ('+r.model+', '+title.replace(/^\S+\s/,'')+') found in your answer above. '+
+    'Check each point first (the reviewer can be wrong), fix only the real problems, test any code you change, '+
+    'and tell me what you changed and why.\n\nThe review:\n'+findings;
+  $('#in').focus();$('#in').scrollTop=0;
+  flash('\u{1F6E0} The findings are in your message box: check or edit them, then press Enter');
+}
+// --- Library tab: datasets and docs the coder looks things up in ---
+let LB={max_mb:2000},lbm='lib',lbq='code',lbs='trendingScore',LIBMSG='',LIBRUN=false;
+const mbTxt=m=>m>=1000?(m/1000).toFixed(1)+' GB':(m>=10?Math.round(m):m)+' MB';
+function libMode(m){lbm=m;showLib()}
+function libProg(){return `<div id="libprog" class="row" style="color:var(--dim);min-height:34px;${LIBMSG||LIBRUN?'':'display:none'}"><span>${esc(LIBMSG)}</span><button style="display:${LIBRUN?'':'none'}" onclick="fetch('/api/library/stop',J('POST'));libMsg('⏹ Stopping…',true)">⏹ Stop</button></div>`}
+function libMsg(t,running){LIBMSG=t;const p=$('#libprog');if(!p)return;p.style.display=t||running?'':'none';p.querySelector('span').textContent=t;p.querySelector('button').style.display=running?'':'none'}
+async function showLib(){
+  if(lbm=='hf')return showLibHF();
+  const r=await api('library');LB=r;
+  if(r.busy&&!LIBRUN&&!LIBMSG)LIBMSG='⏳ A download is running (started from the chat)…';
+  const inst=r.installed.map(i=>`<tr><td>📚 ${esc(i.name)}${i.general?'<div style="color:var(--dim);font-size:11px">used for all coding</div>':''}</td><td style="color:var(--dim)">${esc(i.about)}</td><td>${(i.pieces||0).toLocaleString()}</td><td>${mbTxt(i.mb)}</td><td style="color:var(--dim)">${esc(i.added||'')}</td><td><button title="Remove from the library and delete its files" data-n="${esc(i.name)}" onclick="libRm(this.dataset.n)">🗑</button></td></tr>`).join('');
+  const pre=r.presets.map(p=>`<tr><td>${esc(p.name)}</td><td style="color:var(--dim)">${esc(p.about)}</td><td style="text-align:right">${p.installed?'✓ installed':`<button class="pri" data-s="${esc(p.name)}" onclick="libAdd(this.dataset.s)">⬇ Add</button>`}</td></tr>`).join('');
+  $('#pbody').innerHTML=`<div class="row"><span><button class="pri">📚 My library</button> <button onclick="libMode('hf')">🤗 Hugging Face datasets</button></span><span style="color:var(--dim)">${esc(r.dir)} · search index ${mbTxt(r.index_mb)}</span></div>
+  <div class="row"><input id="libsrc" placeholder="hf:owner/dataset · github:owner/repo/folder · or paste a Hugging Face / GitHub link" style="flex:1" onkeydown="if(event.key=='Enter')libAdd(this.value.trim())"><button class="pri" onclick="libAdd($('#libsrc').value.trim())">⬇ Add</button></div>
+  ${libProg()}
+  <div class="sec" style="padding:0;margin:12px 0 4px">Installed</div>
+  ${inst?`<table style="width:100%;border-collapse:collapse"><tr style="color:var(--dim)"><th>NAME</th><th>SOURCE</th><th>PIECES</th><th>DISK</th><th>ADDED</th><th></th></tr>${inst}</table>`:'<i>Nothing yet. Add a ready-made set below, or find a dataset on Hugging Face.</i>'}
+  <div class="sec" style="padding:0;margin:16px 0 4px">Ready-made</div>
+  <table style="width:100%;border-collapse:collapse">${pre}</table>
+  <div style="color:var(--dim);margin-top:10px">Whenever the coder builds, writes or fixes code it gets the best matching pieces from these automatically. Ready-made docs are used for their own topic (Roblox docs for Roblox work, MDN for websites…); everything you add yourself is used for all coding. Only text is kept, and nothing in the library is ever run.</div>`;
+}
+async function showLibHF(){
+  $('#pbody').innerHTML='<div style="color:var(--dim)">Loading datasets from Hugging Face…</div>';
+  const [r,l]=await Promise.all([api(`library/hf?q=${encodeURIComponent(lbq)}&sort=${lbs}`),api('library')]);LB=l;
+  const rows=(r.datasets||[]).map(d=>`<tr><td>${esc(d.id)}${d.gated?' <span title="Gated: you must accept its terms on Hugging Face first, so Fleex cannot download it">🔒</span>':''}</td><td>${esc(d.size||'–')}</td><td style="color:var(--dim)">${esc(d.task||'')}</td><td style="color:var(--dim)">${esc(d.license||'')}</td><td style="color:var(--dim)">↓${fmtN(d.downloads)} ♥${fmtN(d.likes)}</td><td style="text-align:right">${d.installed?'✓ installed':d.gated||d.private?'<span style="color:var(--dim)">gated</span>':`<a href="https://huggingface.co/datasets/${esc(d.id)}" target="_blank" rel="noopener noreferrer" title="Open its page on Hugging Face" style="color:var(--dim);text-decoration:none">↗</a> <button class="pri" data-s="hf:${esc(d.id)}" onclick="libAdd(this.dataset.s)">⬇ Add</button>`}</td></tr>`).join('');
+  $('#pbody').innerHTML=`<div class="row"><span><button onclick="libMode('lib')">📚 My library</button> <button class="pri">🤗 Hugging Face datasets</button></span></div>
+  <div class="row"><input id="lbq" value="${esc(lbq)}" placeholder="Search datasets, e.g. python code, roblox, unity, react (Enter)" style="flex:1" onkeydown="if(event.key=='Enter'){lbq=this.value;showLibHF()}">
+    <select onchange="lbs=this.value;showLibHF()">${[['trendingScore','Trending'],['downloads','Downloads'],['likes','Likes'],['lastModified','Recently updated']].map(([v,t])=>`<option value="${v}" ${v==lbs?'selected':''}>${t}</option>`).join('')}</select></div>
+  ${r.error?`<div class="row" style="color:var(--ac)">⚠️ ${esc(r.error)}</div>`:''}${libProg()}
+  <table style="width:100%;border-collapse:collapse"><tr style="color:var(--dim)"><th>DATASET</th><th>ROWS</th><th>TASK</th><th>LICENSE</th><th>POPULAR</th><th></th></tr>${rows||'<tr><td colspan="6"><i>No datasets found.</i></td></tr>'}</table>
+  <div style="color:var(--dim);margin-top:8px">Fleex shows the download size before it starts. Datasets over ${LB.max_mb||2000} MB are refused (LIB_MAX_DOWNLOAD_MB in parts/36_library.py). Check the license before using a dataset for a product you sell.</div>`;
+}
+async function libAdd(src){
+  if(!src)return;if(LIBRUN){flash('A library download is already running');return}
+  libMsg('🔎 Checking '+src+'…');
+  let info;try{info=await (await must(await fetch('/api/library/info?source='+encodeURIComponent(src)))).json()}catch(e){libMsg('⚠️ '+(e.message||e));return}
+  const max=LB.max_mb||2000;
+  if(info.size_mb&&info.size_mb>max){libMsg(`⚠️ ${info.name} is ${mbTxt(info.size_mb)}, more than the ${mbTxt(max)} limit`);return}
+  const size=info.size_mb?`about ${mbTxt(info.size_mb)}`+(info.files?` in ${info.files} file(s)`:''):(info.src.startsWith('github:')?'size shown while downloading (text only is kept)':'size unknown');
+  if(!confirm(`Add "${info.name}" to Fleex's library?\n\n${info.about}\nSource: ${info.src}\nDownload: ${size}\n\nIt is only read, never run.`)){libMsg('');return}
+  LIBRUN=true;libMsg('⬇ Starting '+info.name+'…',true);
+  try{
+    const res=await must(await fetch('/api/library/add',J('POST',{source:src})));
+    let fin=null;
+    await readSSE(res,e=>{if(e.type=='progress')libMsg('⬇ '+e.text,true);else{fin=e;if(e.type=='done'||e.type=='error')return false}});
+    LIBRUN=false;
+    if(fin&&fin.type=='done'){LIBMSG='✅ '+fin.text;if($('#panel').style.display=='flex'&&cur=='library')await showLib();libMsg(LIBMSG)}
+    else libMsg('⚠️ '+(fin?fin.text:'The download stopped'));
+  }catch(err){LIBRUN=false;libMsg('⚠️ '+(err.message||err))}
+}
+async function libRm(name){
+  if(!confirm(`Remove "${name}" from Fleex's library? Its downloaded files are deleted.`))return;
+  try{const r=await (await must(await fetch('/api/library/remove',J('POST',{name})))).json();LIBMSG=r.text||''}catch(e){LIBMSG='⚠️ '+(e.message||e)}
+  await showLib();libMsg(LIBMSG);
+}
+$('#in').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!=229){e.preventDefault();send()}};   // FLEEX_PAGE_5B_V1: Enter that picks an IME character does not send
+drawTools();a11y();
+let RESUME_T0=0;  // after a refresh: when the running job really started
+load().then(async()=>{if(D.running){RESUME_T0=D.running_since?D.running_since*1000:0;await openChat(D.running);run(()=>fetch('/api/run/stream'))}});
+</script></body></html>

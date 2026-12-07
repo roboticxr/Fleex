@@ -1,0 +1,14 @@
+# graphify scan exclusions (added 7 Dec 2026 for the Fleex 4 + Strata integration graph).
+# These folders are content/backups, not live code; indexing them would duplicate
+# every symbol dozens of times and drown the graph.
+library/
+patch_backups/
+bench_results/
+backups/
+gallery/
+model_calls/
+video_notes/
+tmp/
+runner_repair_testcopy_20261203_151224/
+runner_protocol_test_20261203/
+runner_protocol_build_20261203/
